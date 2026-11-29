@@ -11,9 +11,18 @@ cd commonocean-sim
 git submodule update --init --recursive
 ```
 
+#### Prerequisites
+
+- [Install conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/linux.html)
+- If an environment named `commonoceansim` already exists (e.g. from an earlier install attempt), remove it first, otherwise `conda env create` will fail:
+
+```
+conda remove -n commonoceansim --all
+```
+
 #### Using the conda environment file (recommended)
 
-`install.sh` can fail while building scipy from source (see the comment at the top of `environment.yml`). This route avoids that:
+`install.sh` can fail while building scipy from source (see the comment at the top of `environment.yml`). This route avoids that. From the repository root:
 
 ```
 conda env create -f environment.yml
@@ -23,28 +32,36 @@ pip install --no-deps -e install/commonocean_rules
 pip install --no-deps -e src
 ```
 
-#### Using anaconda and install.sh:
+This also installs `gurobipy` (see the Gurobi note below), so no further steps are needed.
 
-1. [Install conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/linux.html)
-2. Create a new conda environment:
+#### Using install.sh (known to fail)
+
+> **Warning:** this route currently fails on many systems. `commonocean-drivability-checker` pins `scipy<=1.7.2` together with `numpy~=1.24.0`, which no prebuilt scipy package satisfies, so pip tries to compile an old scipy from source and the build fails. The script still prints "Installation script completed", but the drivability checker and `commonocean_sim` are not installed. Use the conda environment file above instead.
+
+1. Create a new conda environment:
 
 ```
 conda create -n commonoceansim python=3.10
 ```
 
-(to remove a conda environment: ```conda remove -n commonoceansim --all```)
+2. Activate the conda environment: `conda activate commonoceansim`
 
-3. Activate the conda environment: `conda activate commonoceansim`
-
-4. Install through bash script:
+3. Install through bash script:
 
         bash install.sh
 
-5. (Optional but recommended) install [Gurobi](https://www.gurobi.com/) and gurobipy if Gurobi solver should be used
+4. Install Gurobi (see the note below):
 
 ```
-pip install gurobipy~=11.0.3
+pip install "gurobipy>=13.0"
 ```
+
+#### Gurobi (required)
+
+The MPC controller always uses the [Gurobi](https://www.gurobi.com/) solver (`solver=cp.GUROBI` in `src/Controller/ModelPredictiveController.py`). Without it, every MPC solve fails, the output shows `Downgrading control`, and the vessels travel 0 simulated seconds.
+
+- `pip install gurobipy` comes with a restricted, non-production license that is sufficient for the default scenario. Older releases ship a license that has since expired: `gurobipy` 11.0.3 (previously recommended here) expired on 2025-11-24. Use `gurobipy>=13.0`.
+- Larger problems or production use need a full Gurobi license (free academic licenses are available).
 
 ## Using the code
 
@@ -65,6 +82,11 @@ conda activate commonoceansim
 ```
 python main.py
 ```
+
+Notes on running:
+
+- With a desktop display, the plot windows that open at the end of a run keep `main.py` waiting until you close them.
+- Results are written to `src/results/`. If output from an earlier run is already there, you are asked in the terminal whether to overwrite it. Answer the prompt, or delete or move the old files first.
 
 ## Documentation
 
