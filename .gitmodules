@@ -1,3 +1,4 @@
 [submodule "install/commonocean-drivability-checker"]
 	path = install/commonocean-drivability-checker
 	url = https://gitlab.lrz.de/tum-cps/commonocean-drivability-checker.git
+	ignore = untracked

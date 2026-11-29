@@ -1,7 +1,7 @@
 import enum
 from abc import ABC, abstractmethod
 from typing import List, Dict, Set, Tuple, Union
-from shapely.ops import unary_union, cascaded_union
+from shapely.ops import unary_union
 from itertools import combinations
 import numpy as np
 import warnings
@@ -217,7 +217,7 @@ class ConstraintEvaluation:
                 unified_constraints.append(Constraint([ctype for ctype in ConstraintType if ctype.value in key],
                                                       ConstraintRepresentation.OUTER_BOUNDARY, constr_value))
             elif ConstraintRepresentation.INNER_BOUNDARY.value in key:
-                shapely_polygon = cascaded_union([a.intersection(b) for a, b in
+                shapely_polygon = unary_union([a.intersection(b) for a, b in
                                                   combinations([poly.shapely_object for poly in value], 2)])
                 if shapely_polygon.is_empty:
                     warnings.warn('<ConstraintEvaluation/unify_constraints>: constraint is empty set')
