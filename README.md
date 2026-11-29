@@ -11,7 +11,19 @@ cd commonocean-sim
 git submodule update --init --recursive
 ```
 
-#### Using anaconda:
+#### Using the conda environment file (recommended)
+
+`install.sh` can fail while building scipy from source (see the comment at the top of `environment.yml`). This route avoids that:
+
+```
+conda env create -f environment.yml
+conda activate commonoceansim
+pip install --no-deps -e install/commonocean-drivability-checker
+pip install --no-deps -e install/commonocean_rules
+pip install --no-deps -e src
+```
+
+#### Using anaconda and install.sh:
 
 1. [Install conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/linux.html)
 2. Create a new conda environment:
