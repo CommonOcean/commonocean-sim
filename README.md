@@ -22,7 +22,15 @@ conda remove -n commonoceansim --all
 
 #### Using the conda environment file (recommended)
 
-`install.sh` can fail while building scipy from source (see the comment at the top of `environment.yml`). This route avoids that. From the repository root:
+`install.sh` can fail while building scipy from source (see the comment at the top of `environment.yml`). This route avoids that.
+
+The easiest way is the setup script, which does all of the steps below, replaces an existing `commonoceansim` env (it asks first), and checks the install at the end:
+
+```
+bash setup_env.sh
+```
+
+Or run the steps by hand from the repository root:
 
 ```
 conda env create -f environment.yml
